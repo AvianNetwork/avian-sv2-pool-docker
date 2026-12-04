@@ -18,4 +18,5 @@ jobs:
       - run: |
           python3 web/test_app.py
           python3 web/test_history.py
+          python3 web/test_settings.py
           python3 resolver/test_resolver.py

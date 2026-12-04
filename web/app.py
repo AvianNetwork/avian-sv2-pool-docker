@@ -40,6 +40,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import history
+import settings as pool_settings
 
 POOL_STATS = os.environ.get("POOL_STATS", "http://pool:3334/stats")
 # The resolver's verdicts. Empty drops the feature: the page stops showing
@@ -161,6 +162,7 @@ ASSET_FILES = {
     "/assets/app.css": ("app.css", "text/css; charset=utf-8"),
     "/assets/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
     "/assets/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/assets/settings.js": ("settings.js", "text/javascript; charset=utf-8"),
 }
 
 
@@ -205,6 +207,7 @@ UPLOT_JS_URL = asset_url("/assets/uplot.js")
 CSS_URL = asset_url("/assets/app.css")
 JS_URL = asset_url("/assets/app.js")
 THEME_URL = asset_url("/assets/theme.js")
+SETTINGS_JS_URL = asset_url("/assets/settings.js")
 
 # Base58, which is what the pool emits. Checked before the key goes anywhere
 # near a command someone will paste into a shell: the pool is ours and this is
@@ -1222,6 +1225,54 @@ ABOUT_NODE_HTML = (html.escape(NODE_NOTE) if NODE_NOTE else
                    "node. The pool obtains mining work from its Avian node and "
                    "forwards blocks found by connected miners."
                    % BRAND["CHAIN_PHRASE"])
+
+# The Settings section, only where a deployment turns it on (see settings.py).
+# settings.js fills the form in and saves it; nothing here holds a value.
+SETTINGS_NAV = ('\n        <a href="#settings"><span>07</span> Settings</a>'
+                if pool_settings.enabled() else "")
+SETTINGS_SCRIPT = ('\n<script src="%s"></script>' % SETTINGS_JS_URL
+                   if pool_settings.enabled() else "")
+SETTINGS_SECTION = """
+    <section id="settings">
+  <div class="section-heading"><h2>Settings</h2><span class="section-label">Saving restarts the pool</span></div>
+  <form id="settings-form" class="settings-form" novalidate hidden>
+    <div class="card setting">
+      <label for="set-tag"><b>Coinbase tag</b></label>
+      <div class="setting-unit"><code>/avian-sv2/</code><input id="set-tag" name="coinbase_tag_name" type="text" maxlength="75" autocomplete="off" spellcheck="false"><code>/</code></div>
+      <span class="note">Written into the coinbase of every block this pool
+        finds, where anyone reading the chain can see it. Leave the name empty
+        for this install's own. Keep it unique: the Blocks list finds this pool's
+        blocks by their tag, so a tag other pools also use lists their blocks too.</span>
+    </div>
+    <div class="card setting">
+      <label for="set-spm"><b>Shares per minute</b></label>
+      <input id="set-spm" name="shares_per_minute" type="number" step="0.5" inputmode="decimal">
+      <span class="note">How often each miner should submit a share. More gives
+        smoother hashrate figures and more traffic. A miner gets the new rate
+        when it reconnects, which it does when the pool restarts.</span>
+    </div>
+    <div class="card setting">
+      <label for="set-address"><b>Fee and donation address</b></label>
+      <input id="set-address" name="operator_fee_address" type="text" autocomplete="off" spellcheck="false">
+      <span class="note">Optional, for sharing the pool with others. Miners who
+        connect as <code>donate/2/ADDRESS.worker</code> leave that percentage of
+        each block here, and the fee below is taken from every block.</span>
+    </div>
+    <div class="card setting">
+      <label for="set-fee"><b>Fee</b></label>
+      <div class="setting-unit"><input id="set-fee" name="fee_percent" type="number" step="0.01" min="0" inputmode="decimal"><span>%</span></div>
+      <span class="note">Taken from every block any miner finds, your own
+        included, and paid to the address above. 0 takes nothing and still
+        accepts donations.</span>
+    </div>
+    <div class="settings-actions">
+      <button type="submit" class="connect-link" id="settings-save" disabled>Save and restart the pool</button>
+      <button type="button" class="settings-reset" id="settings-defaults">Defaults</button>
+      <span id="settings-msg" class="note" role="status"></span>
+    </div>
+  </form>
+    </section>
+""" if pool_settings.enabled() else ""
 LOCATION_SPEC_HTML = location_spec(POOL_LOCATION)
 
 PAGE = """<!doctype html>
@@ -1304,7 +1355,7 @@ __ICONS__
         <a href="#panel-activity"><span>03</span> Miners</a>
         <a href="#panel-blocks"><span>04</span> Blocks</a>
         <a href="#connect"><span>05</span> Connect</a>
-        <a href="#about"><span>06</span> About this pool</a>
+        <a href="#about"><span>06</span> About this pool</a>__SETTINGS_NAV__
     </nav>
     <div class="dashboard">
   <div class="intro">
@@ -1419,8 +1470,9 @@ __ICONS__
         error <code>-5</code> is a hash the node is not holding, which is a
         block that never reached it or one it refused.</li>
   </ul>
-  <p class="note">Updated every 5 seconds. This page is read-only.</p>
+  <p class="note">Updated every 5 seconds.__READ_ONLY__</p>
     </section>
+__SETTINGS_SECTION__
 
   <footer>
         <div class="footer-about">
@@ -1456,7 +1508,7 @@ __ICONS__
 <!-- Not deferred and before app.js, which calls it at the first paint of
      the charts rather than on an event. -->
 <script src="__UPLOT_JS_URL__"></script>
-<script src="__JS_URL__"></script>
+<script src="__JS_URL__"></script>__SETTINGS_SCRIPT__
 </body>
 </html>
 """
@@ -1473,6 +1525,11 @@ PAGE = (PAGE.replace("__CSS_URL__", CSS_URL)
             .replace("__ICONS__", ICON_SPRITE)
             .replace("__OPERATOR_NOTE__", OPERATOR_NOTE_HTML)
             .replace("__ABOUT_NODE__", ABOUT_NODE_HTML)
+            .replace("__READ_ONLY__", "" if pool_settings.enabled()
+                     else " This page is read-only.")
+            .replace("__SETTINGS_NAV__", SETTINGS_NAV)
+            .replace("__SETTINGS_SECTION__", SETTINGS_SECTION)
+            .replace("__SETTINGS_SCRIPT__", SETTINGS_SCRIPT)
             .replace("__LOCATION_SPEC__", LOCATION_SPEC_HTML)
             .replace("__FOOTER_LINKS__", FOOTER_HTML)
             .replace("__HEAD_MARKS__", head_marks())
@@ -1575,6 +1632,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._mps_blocks()
         if path == "/healthz":
             return self._send(200, "application/json", health_body())
+        if path == "/api/settings":
+            return self._send(200, "application/json",
+                              json.dumps(pool_settings.info()) + "\n")
         return self._send(404, "text/plain; charset=utf-8", "not found\n")
 
     def _proxy(self):
@@ -1651,11 +1711,24 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, "application/json", json.dumps(body) + "\n")
 
     def do_POST(self):
+        if self.path.split("?", 1)[0] == "/api/settings":
+            status, body = pool_settings.handle_post(
+                self.headers, self.client_address[0], self.rfile.read)
+            if status >= 403:
+                # Logged, so a refusal from an unexpected peer is visible
+                print("web: settings write refused from %s: %s"
+                      % (self.client_address[0], body.get("error")), flush=True)
+            # Closed after an error: an unread body would be parsed as the next request
+            if status != 200:
+                self.close_connection = True
+            return self._send(status, "application/json", json.dumps(body) + "\n")
         self._send(405, "text/plain; charset=utf-8", "GET only\n")
 
-    do_PUT = do_POST
-    do_DELETE = do_POST
-    do_PATCH = do_POST
+    def do_PUT(self):
+        self._send(405, "text/plain; charset=utf-8", "GET only\n")
+
+    do_DELETE = do_PUT
+    do_PATCH = do_PUT
 
     def log_message(self, fmt, *args):
         # One line per request, without the default's timestamp noise.

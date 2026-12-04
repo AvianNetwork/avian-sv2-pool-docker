@@ -40,6 +40,15 @@ Keep `/data` on a volume: miners pin the pool's authority key, and the payout st
 |---|---|
 | `COINBASE_TAG_FILE` | Path for a tag of this install's own (`/avian-sv2/<8 hex>/`), made on first start. The resolver finds blocks by walking the chain for the pool's tag, so pools that share a tag see each other's blocks. `AVIAN_SV2_COINBASE_TAG` wins over it. |
 | `OPERATOR_FEE_ADDRESS`, `OPERATOR_FEE_BP` | An operator fee in hundredths of a percent, and where donations go. Unset takes nothing. |
+| `SETTINGS_FILE` | The settings the web page saves (see below). Its values win over the variables above, and the pool restarts whenever the file changes. If the pool refuses them at start, it runs without them until the file changes again. |
+
+## Settings from the page
+
+With `SETTINGS_FILE` set on the web service, the page gets a Settings section: the coinbase tag's name (the tag is always `/avian-sv2/<name>/`), shares per minute, and a fee and donation address with its fee (at most 10%). The page writes the file on its own volume; the pool mounts that volume read-only and reads the same path. Without the variable the page stays read-only, as on a public deployment.
+
+Only requests through the proxy that holds the login may save: `TRUSTED_PROXY` lists host names, or `gateway` for the container's default gateway, which is where umbrelOS 1.x's proxy connects from. A save must also be JSON with an `Origin` naming the page's own host. Other containers on the same network can reach the page without any login, so the check matters.
+
+The page checks addresses by the same rules as the pool, for the chain named in `NETWORK`.
 
 ## Building locally
 
@@ -60,6 +69,7 @@ Tests for the page and resolver need only Python:
 ```
 python3 web/test_app.py
 python3 web/test_history.py
+python3 web/test_settings.py
 python3 resolver/test_resolver.py
 ```
 

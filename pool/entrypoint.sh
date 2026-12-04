@@ -1,72 +1,133 @@
 #!/bin/sh
-# Starts the solo pool, with the one pair of flags that cannot be written in
-# compose.yaml assembled here instead.
+# Starts the solo pool, with the settings that cannot be written as fixed flags in a
+# compose file assembled here instead, and restarts it when the settings file changes.
 #
-# Every other flag the pool takes is a fixed line in the compose command,
-# because every deployment passes it. The operator fee is different: it is
-# either absent or a pair of flags, and an empty --operator-fee= is not the
-# same as no --operator-fee at all. The pool refuses an empty address, which
-# is right, so a `${OPERATOR_FEE_ADDRESS:-}` in an exec-form command list
-# would turn "charge nothing" into a pool that will not start.
+# The operator fee is either absent or an address and a rate: an empty --operator-fee= is
+# an error, not "no fee", so it is passed as AVIAN_SV2_ variables, where blank means unset.
+#
+# SETTINGS_FILE (optional) is written by the web page's Settings section. Its lines win
+# over the environment, each checked against a strict pattern. When the file changes the
+# pool is stopped and started again with the new values. If the pool refuses them and
+# exits straight away, it starts again without them until the file changes.
 set -eu
 
-# The pool stamps every line it prints, in UTC, and prints all of them on
-# stderr. These lines match it on both counts: one stream and one time
-# format, so the container log reads in order and lines up against a node's
-# debug.log and a miner's output, which is the whole point of the stamp.
+# The pool stamps every line it prints, in UTC, on stderr; these lines match it.
 say() {
   echo "[$(date -u '+%Y-%m-%d %H:%M:%SZ')] pool: $*" >&2
 }
 
-# Help is the pool's to print, and nothing of this script's belongs in front
-# of it. `docker run avian-sv2-solo --help` is how someone finds out what the
-# flags below even are.
 case "${1:-}" in
   -h|--help) exec avian-sv2-solo "$@" ;;
 esac
 
+BASE_TAG="${AVIAN_SV2_COINBASE_TAG:-}"
+BASE_SPM="${AVIAN_SV2_SHARES_PER_MINUTE:-}"
+BASE_ADDRESS="${OPERATOR_FEE_ADDRESS:-}"
+BASE_BP="${OPERATOR_FEE_BP:-0}"
+SETTINGS_FILE="${SETTINGS_FILE:-}"
+
 # A tag of this install's own, made once and kept beside the pool key. The resolver finds
 # blocks by walking the chain for the tag, so a tag shared with other pools would list
 # their blocks as this pool's.
-if [ -z "${AVIAN_SV2_COINBASE_TAG:-}" ] && [ -n "${COINBASE_TAG_FILE:-}" ]; then
+if [ -z "$BASE_TAG" ] && [ -n "${COINBASE_TAG_FILE:-}" ]; then
   if [ ! -s "$COINBASE_TAG_FILE" ]; then
     printf '/avian-sv2/%s/\n' "$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')" > "$COINBASE_TAG_FILE"
   fi
-  AVIAN_SV2_COINBASE_TAG="$(head -n1 "$COINBASE_TAG_FILE")"
-  export AVIAN_SV2_COINBASE_TAG
+  BASE_TAG="$(head -n1 "$COINBASE_TAG_FILE")"
 fi
 
-ADDRESS="${OPERATOR_FEE_ADDRESS:-}"
-BP="${OPERATOR_FEE_BP:-0}"
+# One setting's value, if its line matches the pattern exactly
+setting() {
+  LC_ALL=C grep -E "^$1=$2\$" "$SETTINGS_FILE" 2>/dev/null | head -n1 | cut -d= -f2-
+}
 
-set -- avian-sv2-solo "$@"
+fingerprint() {
+  if [ -n "$SETTINGS_FILE" ] && [ -f "$SETTINGS_FILE" ]; then cksum < "$SETTINGS_FILE"; fi
+}
 
-case "$BP" in
-  ''|*[!0-9]*)
-    say "OPERATOR_FEE_BP is hundredths of a percent as a whole number, not '$BP'"
-    exit 2
-    ;;
-esac
-
-if [ -n "$ADDRESS" ]; then
-  # One address for two things, because the pool pays donations to the fee
-  # address. A `donate/<percent>/` prefix on a miner's --sv2-user is parsed
-  # whether or not this is set; what changes is whether there is anywhere to
-  # send it. An address with OPERATOR_FEE_BP at 0 is the donations-only
-  # setup: nothing is taken from anyone, and a miner that chooses to leave
-  # some of its reward has somewhere to leave it.
-  set -- "$@" --operator-fee="$ADDRESS" --operator-fee-bp="$BP"
-  if [ "$BP" -gt 0 ]; then
-    say "fee and donations to $ADDRESS, fee $((BP / 100)).$(printf '%02d' $((BP % 100)))%"
-  else
-    say "no fee; donations to $ADDRESS"
+# Sets the pool's variables for one start. $1 = 1 to apply the settings file.
+configure() {
+  TAG="$BASE_TAG"; SPM="$BASE_SPM"; ADDRESS="$BASE_ADDRESS"; BP="$BASE_BP"
+  if [ "$1" = 1 ] && [ -n "$SETTINGS_FILE" ] && [ -f "$SETTINGS_FILE" ]; then
+    # The name goes between /avian-sv2/ and a closing slash: at most 75 printable
+    # characters, no slash, so the tag stays within the pool's 87 bytes
+    name=$(setting coinbase_tag_name '[ -.0-~]{1,75}')
+    if [ -n "$name" ]; then TAG="/avian-sv2/$name/"; fi
+    v=$(setting shares_per_minute '[0-9]{1,2}(\.[0-9]{1,2})?')
+    if [ -n "$v" ]; then SPM="$v"; fi
+    v=$(setting operator_fee_bp '[0-9]{1,4}')
+    if [ -n "$v" ]; then BP="$v"; fi
+    v=$(setting operator_fee_address '[A-Za-z0-9]{25,90}')
+    if grep -q '^operator_fee_address=' "$SETTINGS_FILE"; then ADDRESS="$v"; fi
+    say "settings from $SETTINGS_FILE"
   fi
-elif [ "$BP" -gt 0 ]; then
-  say "OPERATOR_FEE_BP is $BP and there is no OPERATOR_FEE_ADDRESS to pay it to"
-  exit 2
-else
-  say "no OPERATOR_FEE_ADDRESS, so nothing is taken from anyone and a"
-  say "donate/<percent>/ prefix is logged and then ignored"
+
+  case "$BP" in
+    ''|*[!0-9]*)
+      say "the fee is hundredths of a percent as a whole number, not '$BP'"
+      return 1 ;;
+  esac
+  if [ -n "$ADDRESS" ]; then
+    # The pool pays donations to the fee address: an address with a fee of 0 is the
+    # donations-only setup.
+    if [ "$BP" -gt 0 ]; then
+      say "fee and donations to $ADDRESS, fee $((BP / 100)).$(printf '%02d' $((BP % 100)))%"
+    else
+      say "no fee; donations to $ADDRESS"
+    fi
+  elif [ "$BP" -gt 0 ]; then
+    say "a fee of $BP hundredths of a percent and no address to pay it to"
+    return 1
+  else
+    say "no fee address, so nothing is taken from anyone and a donate/<percent>/"
+    say "prefix is logged and then ignored"
+    BP=""
+  fi
+  export AVIAN_SV2_COINBASE_TAG="$TAG" AVIAN_SV2_SHARES_PER_MINUTE="$SPM"
+  export AVIAN_SV2_OPERATOR_FEE="$ADDRESS" AVIAN_SV2_OPERATOR_FEE_BP="$BP"
+}
+
+# Without a settings file there is nothing to watch: hand over to the pool as before
+if [ -z "$SETTINGS_FILE" ]; then
+  configure 0 || exit 2
+  exec avian-sv2-solo "$@"
 fi
 
-exec "$@"
+stopping=0; pid=""
+trap 'stopping=1; if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || true; fi' TERM INT
+ignored=""   # the fingerprint of settings the pool refused
+while :; do
+  seen=$(fingerprint)
+  apply=1
+  if [ -n "$seen" ] && [ "$seen" = "$ignored" ]; then apply=0; fi
+  if ! configure "$apply"; then
+    if [ "$apply" = 1 ]; then
+      say "the saved settings cannot be used; starting without them"
+      ignored="$seen"; continue
+    fi
+    exit 2
+  fi
+  started=$(date +%s)
+  avian-sv2-solo "$@" &
+  pid=$!
+  restart=0
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 2 & wait $! || true
+    if [ "$stopping" = 1 ]; then break; fi
+    if [ "$(fingerprint)" != "$seen" ]; then
+      say "the settings changed; restarting"
+      restart=1
+      kill -TERM "$pid" 2>/dev/null || true
+      break
+    fi
+  done
+  status=0; wait "$pid" || status=$?
+  pid=""
+  if [ "$stopping" = 1 ]; then exit "$status"; fi
+  if [ "$restart" = 1 ]; then continue; fi
+  if [ "$apply" = 1 ] && [ -n "$seen" ] && [ $(( $(date +%s) - started )) -lt 15 ]; then
+    say "the pool stopped at once with the saved settings (status $status); starting without them"
+    ignored="$seen"; continue
+  fi
+  exit "$status"
+done
