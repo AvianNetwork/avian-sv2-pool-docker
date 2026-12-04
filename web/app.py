@@ -1359,9 +1359,9 @@ __ICONS__
         <a href="#connect"><span>05</span> Connect</a>
         <a href="#about"><span>06</span> __ABOUT_NAV__</a>__SETTINGS_NAV__
     </nav>
-    <div class="dashboard">__BANNER__
+    <div class="dashboard">
   <div class="intro">
-        <div class="intro-copy">
+        <div class="intro-copy">__BANNER__
     <p class="eyebrow">__EYEBROW__</p>
     <h1>Stratum v2 solo pool</h1>
     <p class="sub">
@@ -1552,7 +1552,7 @@ FOOTER_ABOUT = (
     "claim otherwise.")
 
 # Decorative, so an empty alt.
-BANNER_HTML = ('\n  <img class="pool-banner" src="assets/pool-banner.jpg" alt=""'
+BANNER_HTML = ('\n    <img class="pool-banner" src="assets/pool-banner.jpg" alt=""'
                ' width="1600" height="533">' if HOME_POOL else "")
 
 

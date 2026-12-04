@@ -600,11 +600,29 @@
   .dashboard section { scroll-margin-top: 1.5rem; }
   .intro { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 2rem;
            padding: 3rem 0; align-items: end; }
-  /* 4:1 trims the empty top and bottom; the artwork stays whole down to 3:1 on phones. */
-  .pool-banner { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1;
-                 object-fit: cover; margin-top: 1.5rem; border-radius: var(--radius); }
-  .pool-banner + .intro { padding-top: 2rem; }
-  @media (max-width: 40rem) { .pool-banner { aspect-ratio: 3 / 1; } }
+  /* The banner (HOME_POOL), behind the intro's text on its dark left side. Only
+     on wide screens: narrower, the text runs into the pickaxe. color-scheme makes
+     the tokens resolve to their dark halves, so the text is light in either theme. */
+  .pool-banner { display: none; }
+  @media (min-width: 80rem) {
+    .intro:has(.pool-banner) { grid-template-columns: minmax(0, 1fr); padding-top: 1.5rem; }
+    .intro-copy:has(.pool-banner) {
+      position: relative; isolation: isolate; overflow: hidden; color-scheme: dark;
+      color: var(--ink); background: #04111a; border-radius: var(--radius);
+      padding: 2.75rem 3rem;
+    }
+    .intro-copy:has(.pool-banner) > :not(.pool-banner) { max-width: min(55%, 40rem); }
+    .intro-copy:has(.pool-banner) code { white-space: nowrap; }
+    .intro-copy:has(.pool-banner)::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg, rgb(4 17 26 / .8), rgb(4 17 26 / .5) 45%, transparent 65%);
+    }
+    .intro-copy .pool-banner { display: block; position: absolute; inset: 0; z-index: -2;
+                               width: 100%; height: 100%; object-fit: cover;
+                               object-position: right center; }
+    .intro:has(.pool-banner) .intro-specs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 2rem; }
+  }
   .intro h1 { font-size: 34px; }
   .intro .sub { max-width: 70ch; font-size: .94rem; }
   .connect-link { display: inline-flex; align-items: center; gap: 1.1rem; margin-top: 1.4rem;
