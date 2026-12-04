@@ -458,12 +458,45 @@ r.poll(now=NOW + resolver.SCAN_SECONDS)
 check("and the next one carries on", len(chain.read) > first, True)
 
 # A first pass has no idea what came before it, so it reads a window back
-# from the tip rather than the whole chain.
+# from the tip rather than the whole chain, newest blocks first.
 chain = Chain()
 r = walker(chain, 9000)
 r.poll(now=NOW)
-check("a first walk starts SCAN_BACK below the tip",
-      chain.read[0], 9000 - resolver.SCAN_BACK + 1)
+check("a first walk reads the newest blocks first",
+      chain.read[0], 9000 - resolver.SCAN_MAX_PER_PASS + 1)
+for i in range(1, resolver.SCAN_BACK // resolver.SCAN_MAX_PER_PASS + 2):
+    r.poll(now=NOW + i * resolver.SCAN_SECONDS)
+check("and fills in back to SCAN_BACK below the tip",
+      min(chain.read), 9000 - resolver.SCAN_BACK + 1)
+check("reading every height in the window once",
+      sorted(chain.read), list(range(9000 - resolver.SCAN_BACK + 1, 9001)))
+check("and the two ranges join at the tip", r.snapshot()["scanned_through"], 9000)
+
+# A block found while the window is still being filled is listed straight away
+chain = Chain(ours=[9001])
+r = walker(chain, 9000)
+r.poll(now=NOW)
+r.height = lambda: 9001
+r.poll(now=NOW + resolver.SCAN_SECONDS)
+check("a new block is read before the rest of the window",
+      [row["height"] for row in r.snapshot()["blocks"]], [9001])
+check("while the window below it is still being filled",
+      r.snapshot()["scanned_through"] < 9000, True)
+
+# A height the node will not answer near the tip stops the newest range
+# there too, and nothing above it is skipped
+chain = Chain(ours=[9003], missing=[9002])
+r = walker(chain, 9001, through=9000)
+r.poll(now=NOW)
+r.height = lambda: 9003
+r.poll(now=NOW + resolver.SCAN_SECONDS)
+check("the newest range stops at a height it could not read",
+      r.snapshot()["scanned_through"], 9001)
+chain.missing = set()
+r.poll(now=NOW + 2 * resolver.SCAN_SECONDS)
+check("and carries on from it", r.snapshot()["scanned_through"], 9003)
+check("finding the block above it",
+      [row["height"] for row in r.snapshot()["blocks"]], [9003])
 
 # Which makes the tip it first sees load-bearing, and a node still
 # downloading the chain has a tip that is only how far it has got.
@@ -482,8 +515,8 @@ r.network = lambda: {"height": 9000,
                               "blocks": 9000, "headers": 9000}}
 r.height = lambda: 9000
 r.poll(now=NOW + resolver.NETWORK_SECONDS)
-check("and when the download ends it starts below the chain's real tip",
-      chain.read[0], 9000 - resolver.SCAN_BACK + 1)
+check("and when the download ends it starts at the chain's real tip",
+      chain.read[0], 9000 - resolver.SCAN_MAX_PER_PASS + 1)
 
 # A tip below what has already been read is a reorganisation deep enough to
 # have taken away heights this recorded, so the window is read again.

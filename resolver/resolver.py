@@ -424,6 +424,11 @@ class Resolver:
         # How far up the chain the walk has read. None until it starts, and
         # after that the height below which nothing is read again.
         self.scanned_through = None
+        # The newest blocks are read first, as a second range that ends at the
+        # tip; the walk above fills in below it and the two merge when they
+        # meet. None when there is no separate range.
+        self.head_low = None
+        self.head_through = None
         self.scanned_at = 0.0
         # The chain's own difficulty and hash rate, as last read. None until
         # the first reading, and kept at the last good one after that: a
@@ -633,20 +638,45 @@ class Resolver:
             # heights any more, so the window is read again rather than
             # resumed above a tip that moved down.
             through = max(0, tip - SCAN_BACK)
-        if tip <= through:
-            return []
+            self.head_low = self.head_through = None
         found = []
-        reached = through
-        last = min(tip, through + SCAN_MAX_PER_PASS)
-        for height in range(through + 1, last + 1):
-            block = self.scan(height)
-            if block is None:
-                break
-            reached = height
-            if block.get("ours"):
-                found.append(block)
+        budget = SCAN_MAX_PER_PASS
+
+        def read(first, last):
+            """Reads first..last upward; the last height read, or first - 1."""
+            nonlocal budget
+            reached = first - 1
+            for height in range(first, min(last, first + budget - 1) + 1):
+                block = self.scan(height)
+                budget -= 1
+                if block is None:
+                    break
+                reached = height
+                if block.get("ours"):
+                    found.append(block)
+            return reached
+
+        # The newest blocks first, so a block found now is listed now and not
+        # after the whole window below it. A gap wider than one pass starts a
+        # new range at the tip; what it skips is read by the fill below.
+        start = (self.head_through if self.head_through is not None else through) + 1
+        if tip - start + 1 > budget:
+            start = tip - budget + 1
+            self.head_low = self.head_through = None
+        if start <= tip:
+            reached = read(start, tip)
+            if reached >= start:
+                if self.head_low is None:
+                    self.head_low = start
+                self.head_through = reached
+        # Then the older part of the window, up to where the newest range starts
+        if self.head_low is not None and through < self.head_low - 1 and budget > 0:
+            through = read(through + 1, self.head_low - 1)
+        if self.head_low is not None and through >= self.head_low - 1:
+            through = self.head_through
+            self.head_low = self.head_through = None
         with self.lock:
-            self.scanned_through = reached
+            self.scanned_through = through
             return [self._record(block, now) for block in found]
 
     def _record(self, block, now):
