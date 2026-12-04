@@ -143,10 +143,20 @@ COINBASE_TAG = os.environ.get("COINBASE_TAG", "").strip()
 # list so that the one function below is the only thing that writes it.
 _TAG = [COINBASE_TAG]
 
+# Every tag learned since this started. A block the pool found just before its
+# tag changed still carries the old one, and the walk may not have reached it
+# yet, so the walk matches any of these, not only the current tag.
+_KNOWN_TAGS = [COINBASE_TAG] if COINBASE_TAG else []
+
 
 def coinbase_tag():
     """The tag the walk looks for, which the pool may have supplied."""
     return _TAG[0]
+
+
+def known_tags():
+    """Every tag this pool has stamped since the resolver started, as bytes."""
+    return [tag.encode("utf-8", "replace") for tag in _KNOWN_TAGS]
 
 
 def learn_coinbase_tag(reported):
@@ -169,6 +179,8 @@ def learn_coinbase_tag(reported):
     if not reported or reported == _TAG[0]:
         return False
     _TAG[0] = reported
+    if reported not in _KNOWN_TAGS:
+        _KNOWN_TAGS.append(reported)
     return True
 
 
@@ -841,7 +853,7 @@ def chain_block(height):
         script = bytes.fromhex(coinbase)
     except ValueError:
         script = b""
-    tag = coinbase_tag().encode("utf-8", "replace")
+    tags = known_tags()
     block_height = result.get("height")
     stamp = result.get("time")
     return {
@@ -858,7 +870,7 @@ def chain_block(height):
         # Where the coinbase paid, which is the chain's own answer to a
         # question the pool also answers from memory. See coinbase_payout.
         "payout": coinbase_payout(first),
-        "ours": bool(tag) and tag in script,
+        "ours": any(tag in script for tag in tags),
     }
 
 

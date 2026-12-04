@@ -597,6 +597,18 @@ check("a pool that has been retagged retags the walk",
 resolver.learn_coinbase_tag(POOL_TAG)
 resolver._TAG[0] = POOL_TAG
 
+# A block found just before the tag changed carries the old one, and the walk
+# may reach it after the change, so every tag learned is still matched
+OLD_TAGGED = "02a90c12" + b"/avian-sv2/par/".hex() + "02000000"
+check("the walk is back on the pool's current tag", resolver.coinbase_tag(), POOL_TAG)
+check("a block with the tag the pool had before is still ours",
+      chain_block_with(node_with(OLD_TAGGED), 4700)["ours"], True)
+check("as is one with the current tag",
+      chain_block_with(node_with(TAGGED), 4700)["ours"], True)
+NEVER = "02a90c12" + b"/other-pool/".hex() + "02000000"
+check("a tag this pool never stamped is not",
+      chain_block_with(node_with(NEVER), 4700)["ours"], False)
+
 # An operator who set the variable meant it, so nothing the pool says may
 # take it away. That is what reading somebody else's blocks on purpose needs,
 # and what a pool too old to report a tag at all needs.
