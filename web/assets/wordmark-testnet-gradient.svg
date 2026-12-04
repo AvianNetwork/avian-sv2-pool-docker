@@ -1,0 +1,206 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 577.92 216.96" role="img" aria-labelledby="title desc">
+  <title id="title">Avian Network Testnet</title>
+  <desc id="desc">Vector Avian Network Testnet logo using the official violet, indigo, blue, blue-light, and navy palette</desc>
+  <!-- Testnet palette:
+       Violet #3c2c88 | Indigo #2d2178 | Blue #3a33bd
+       Blue Light #4449cd | Navy #1f168e -->
+  <defs>
+    <linearGradient id="a1-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="43%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="a1-overlay-1" gradientUnits="objectBoundingBox" cx="8%" cy="72%" r="82%" fx="8%" fy="72%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#1f168e" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a1-overlay-2" gradientUnits="objectBoundingBox" cx="76%" cy="12%" r="72%" fx="76%" fy="12%">
+      <stop offset="0%" stop-color="#4449cd" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#4449cd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="v-base" gradientUnits="objectBoundingBox" x1="8%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#2d2178" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="v-overlay-1" gradientUnits="objectBoundingBox" cx="92%" cy="4%" r="62%" fx="92%" fy="4%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="v-overlay-2" gradientUnits="objectBoundingBox" cx="73%" cy="62%" r="55%" fx="73%" fy="62%">
+      <stop offset="0%" stop-color="#3c2c88" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="v-overlay-3" gradientUnits="objectBoundingBox" cx="45%" cy="100%" r="48%" fx="45%" fy="100%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="i-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="30%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="49%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="66%" stop-color="#2d2178" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="i-overlay-1" gradientUnits="objectBoundingBox" cx="92%" cy="4%" r="58%" fx="92%" fy="4%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.84"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="i-overlay-2" gradientUnits="objectBoundingBox" cx="8%" cy="92%" r="58%" fx="8%" fy="92%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="a2-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="43%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="a2-overlay-1" gradientUnits="objectBoundingBox" cx="8%" cy="72%" r="82%" fx="8%" fy="72%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#1f168e" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a2-overlay-2" gradientUnits="objectBoundingBox" cx="76%" cy="12%" r="72%" fx="76%" fy="12%">
+      <stop offset="0%" stop-color="#4449cd" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#4449cd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="n-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="42%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="n-overlay-1" gradientUnits="objectBoundingBox" cx="91%" cy="6%" r="58%" fx="91%" fy="6%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="n-overlay-2" gradientUnits="objectBoundingBox" cx="4%" cy="72%" r="67%" fx="4%" fy="72%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="n-overlay-3" gradientUnits="objectBoundingBox" cx="55%" cy="43%" r="50%" fx="55%" fy="43%">
+      <stop offset="0%" stop-color="#4449cd" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#4449cd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="N-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="E-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="10%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="T-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#2d2178" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="W-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="47%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#2d2178" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="W-overlay-1" gradientUnits="objectBoundingBox" cx="80%" cy="90%" r="50%" fx="80%" fy="90%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="O-base" gradientUnits="objectBoundingBox" x1="70%" y1="0%" x2="25%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="38%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#2d2178" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="O-overlay-1" gradientUnits="objectBoundingBox" cx="12%" cy="92%" r="62%" fx="12%" fy="92%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="O-overlay-2" gradientUnits="objectBoundingBox" cx="18%" cy="12%" r="45%" fx="18%" fy="12%">
+      <stop offset="0%" stop-color="#4449cd" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#4449cd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="R-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="55%" y2="100%">
+      <stop offset="0%" stop-color="#3a33bd" stop-opacity="1"/>
+      <stop offset="43%" stop-color="#4449cd" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#2d2178" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="R-overlay-1" gradientUnits="objectBoundingBox" cx="78%" cy="18%" r="58%" fx="78%" fy="18%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="R-overlay-2" gradientUnits="objectBoundingBox" cx="25%" cy="93%" r="55%" fx="25%" fy="93%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="K-base" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2d2178" stop-opacity="1"/>
+      <stop offset="47%" stop-color="#2d2178" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#3c2c88" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="K-overlay-1" gradientUnits="objectBoundingBox" cx="92%" cy="3%" r="58%" fx="92%" fy="3%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="K-overlay-2" gradientUnits="objectBoundingBox" cx="8%" cy="62%" r="55%" fx="8%" fy="62%">
+      <stop offset="0%" stop-color="#1f168e" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#1f168e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="logo">
+    <g id="letter-a1">
+      <path fill="url(#a1-base)" d="M53.76,0c34.08,0,50.88,14.4,50.88,43.2V81.6l4.08,38.4-1.92,1.68H84l-5.76-21.12H76.32C67,117.12,52.8,123.36,37.2,123.36c-26.64,0-37.2-18-37.2-37C0,58.08,21.84,49,44.16,49H76.08V43.44c0-17.28-9.36-26.88-28.32-26.88-13,0-25.92,4.08-37.2,10.32H7.92V7.44A146.73,146.73,0,0,1,53.76,0ZM73.92,61.2l-7,1.2H50.16c-13.68,0-21.6,7.2-21.6,22.08,0,12.24,6,22.32,20.64,22.32,15.84,0,26.88-14.4,26.88-36.72V61.2Z"/>
+      <path fill="url(#a1-overlay-1)" d="M53.76,0c34.08,0,50.88,14.4,50.88,43.2V81.6l4.08,38.4-1.92,1.68H84l-5.76-21.12H76.32C67,117.12,52.8,123.36,37.2,123.36c-26.64,0-37.2-18-37.2-37C0,58.08,21.84,49,44.16,49H76.08V43.44c0-17.28-9.36-26.88-28.32-26.88-13,0-25.92,4.08-37.2,10.32H7.92V7.44A146.73,146.73,0,0,1,53.76,0ZM73.92,61.2l-7,1.2H50.16c-13.68,0-21.6,7.2-21.6,22.08,0,12.24,6,22.32,20.64,22.32,15.84,0,26.88-14.4,26.88-36.72V61.2Z"/>
+      <path fill="url(#a1-overlay-2)" d="M53.76,0c34.08,0,50.88,14.4,50.88,43.2V81.6l4.08,38.4-1.92,1.68H84l-5.76-21.12H76.32C67,117.12,52.8,123.36,37.2,123.36c-26.64,0-37.2-18-37.2-37C0,58.08,21.84,49,44.16,49H76.08V43.44c0-17.28-9.36-26.88-28.32-26.88-13,0-25.92,4.08-37.2,10.32H7.92V7.44A146.73,146.73,0,0,1,53.76,0ZM73.92,61.2l-7,1.2H50.16c-13.68,0-21.6,7.2-21.6,22.08,0,12.24,6,22.32,20.64,22.32,15.84,0,26.88-14.4,26.88-36.72V61.2Z"/>
+    </g>
+    <g id="letter-v">
+      <path fill="url(#v-base)" d="M166.56,121.68C148.8,92.16,130.32,43,125.28,3.84l1.92-2.16h28.56c3.6,35.52,15.12,76.8,26.16,102.48h1.44c11-25.68,22.56-67.2,25.92-102.48H236.4l2.16,2.16C233.28,43,214.8,92.16,196.32,121.68Z"/>
+      <path fill="url(#v-overlay-1)" d="M166.56,121.68C148.8,92.16,130.32,43,125.28,3.84l1.92-2.16h28.56c3.6,35.52,15.12,76.8,26.16,102.48h1.44c11-25.68,22.56-67.2,25.92-102.48H236.4l2.16,2.16C233.28,43,214.8,92.16,196.32,121.68Z"/>
+      <path fill="url(#v-overlay-2)" d="M166.56,121.68C148.8,92.16,130.32,43,125.28,3.84l1.92-2.16h28.56c3.6,35.52,15.12,76.8,26.16,102.48h1.44c11-25.68,22.56-67.2,25.92-102.48H236.4l2.16,2.16C233.28,43,214.8,92.16,196.32,121.68Z"/>
+      <path fill="url(#v-overlay-3)" d="M166.56,121.68C148.8,92.16,130.32,43,125.28,3.84l1.92-2.16h28.56c3.6,35.52,15.12,76.8,26.16,102.48h1.44c11-25.68,22.56-67.2,25.92-102.48H236.4l2.16,2.16C233.28,43,214.8,92.16,196.32,121.68Z"/>
+    </g>
+    <g id="letter-i">
+      <path fill="url(#i-base)" d="M289.44,1.68v120H260.88V1.68Z"/>
+      <path fill="url(#i-overlay-1)" d="M289.44,1.68v120H260.88V1.68Z"/>
+      <path fill="url(#i-overlay-2)" d="M289.44,1.68v120H260.88V1.68Z"/>
+    </g>
+    <g id="letter-a2">
+      <path fill="url(#a2-base)" d="M369.6,0c34.08,0,50.88,14.4,50.88,43.2V81.6l4.08,38.4-1.92,1.68h-22.8l-5.76-21.12h-1.92c-9.36,16.56-23.52,22.8-39.12,22.8-26.64,0-37.2-18-37.2-37C315.84,58.08,337.68,49,360,49h31.92V43.44c0-17.28-9.36-26.88-28.32-26.88-13,0-25.92,4.08-37.2,10.32h-2.64V7.44A146.73,146.73,0,0,1,369.6,0Zm20.16,61.2-7,1.2H366c-13.68,0-21.6,7.2-21.6,22.08,0,12.24,6,22.32,20.64,22.32,15.84,0,26.88-14.4,26.88-36.72V61.2Z"/>
+      <path fill="url(#a2-overlay-1)" d="M369.6,0c34.08,0,50.88,14.4,50.88,43.2V81.6l4.08,38.4-1.92,1.68h-22.8l-5.76-21.12h-1.92c-9.36,16.56-23.52,22.8-39.12,22.8-26.64,0-37.2-18-37.2-37C315.84,58.08,337.68,49,360,49h31.92V43.44c0-17.28-9.36-26.88-28.32-26.88-13,0-25.92,4.08-37.2,10.32h-2.64V7.44A146.73,146.73,0,0,1,369.6,0Zm20.16,61.2-7,1.2H366c-13.68,0-21.6,7.2-21.6,22.08,0,12.24,6,22.32,20.64,22.32,15.84,0,26.88-14.4,26.88-36.72V61.2Z"/>
+      <path fill="url(#a2-overlay-2)" d="M369.6,0c34.08,0,50.88,14.4,50.88,43.2V81.6l4.08,38.4-1.92,1.68h-22.8l-5.76-21.12h-1.92c-9.36,16.56-23.52,22.8-39.12,22.8-26.64,0-37.2-18-37.2-37C315.84,58.08,337.68,49,360,49h31.92V43.44c0-17.28-9.36-26.88-28.32-26.88-13,0-25.92,4.08-37.2,10.32h-2.64V7.44A146.73,146.73,0,0,1,369.6,0Zm20.16,61.2-7,1.2H366c-13.68,0-21.6,7.2-21.6,22.08,0,12.24,6,22.32,20.64,22.32,15.84,0,26.88-14.4,26.88-36.72V61.2Z"/>
+    </g>
+    <g id="letter-n">
+      <path fill="url(#n-base)" d="M472.32,1.68l6,21.12h1.92C489.12,6.24,505.44,0,521.76,0c25.68,0,40.08,15.6,40.08,41.76v79.92H533.28V46.56c0-22.8-10.56-30-23-30-17.28,0-30,14.4-30,37.2v67.92H451.68V41.76L447.84,3.6l1.68-1.92Z"/>
+      <path fill="url(#n-overlay-1)" d="M472.32,1.68l6,21.12h1.92C489.12,6.24,505.44,0,521.76,0c25.68,0,40.08,15.6,40.08,41.76v79.92H533.28V46.56c0-22.8-10.56-30-23-30-17.28,0-30,14.4-30,37.2v67.92H451.68V41.76L447.84,3.6l1.68-1.92Z"/>
+      <path fill="url(#n-overlay-2)" d="M472.32,1.68l6,21.12h1.92C489.12,6.24,505.44,0,521.76,0c25.68,0,40.08,15.6,40.08,41.76v79.92H533.28V46.56c0-22.8-10.56-30-23-30-17.28,0-30,14.4-30,37.2v67.92H451.68V41.76L447.84,3.6l1.68-1.92Z"/>
+      <path fill="url(#n-overlay-3)" d="M472.32,1.68l6,21.12h1.92C489.12,6.24,505.44,0,521.76,0c25.68,0,40.08,15.6,40.08,41.76v79.92H533.28V46.56c0-22.8-10.56-30-23-30-17.28,0-30,14.4-30,37.2v67.92H451.68V41.76L447.84,3.6l1.68-1.92Z"/>
+    </g>
+    <g id="letter-N">
+      <path fill="url(#N-base)" d="M39.07,206.05,7.65,169.35v36.7h-2V166.71H7.94l31.47,36.81V166.71h2v39.34Z"/>
+    </g>
+    <g id="letter-E">
+      <path fill="url(#E-base)" d="M93.66,206.05V166.71h31v1.74h-29v16.47h26.64v1.74H95.68v17.65h29v1.74Z"/>
+    </g>
+    <g id="letter-T">
+      <path fill="url(#T-base)" d="M189.15,206.05v-37.6H172.07v-1.74h36.19v1.74H191.18v37.6Z"/>
+    </g>
+    <g id="letter-W">
+      <path fill="url(#W-base)" d="M295.67,206.05l-12.42-36.81-12.42,36.81H267.9l-13.65-39.34h2.13l12.87,37.6h.12L282,166.71h2.42l12.64,37.6h.11l12.87-37.6h2.14l-13.66,39.34Z"/>
+      <path fill="url(#W-overlay-1)" d="M295.67,206.05l-12.42-36.81-12.42,36.81H267.9l-13.65-39.34h2.13l12.87,37.6h.12L282,166.71h2.42l12.64,37.6h.11l12.87-37.6h2.14l-13.66,39.34Z"/>
+    </g>
+    <g id="letter-O">
+      <path fill="url(#O-base)" d="M358.68,186.38c0-13.26,9-20.34,21.58-20.34s21.58,7.08,21.58,20.34-9,20.35-21.58,20.35S358.68,199.64,358.68,186.38Zm41,0c0-12.81-9-18.6-19.45-18.6s-19.44,5.79-19.44,18.6,9,18.6,19.44,18.6S399.71,199.2,399.71,186.38Z"/>
+      <path fill="url(#O-overlay-1)" d="M358.68,186.38c0-13.26,9-20.34,21.58-20.34s21.58,7.08,21.58,20.34-9,20.35-21.58,20.35S358.68,199.64,358.68,186.38Zm41,0c0-12.81-9-18.6-19.45-18.6s-19.44,5.79-19.44,18.6,9,18.6,19.44,18.6S399.71,199.2,399.71,186.38Z"/>
+      <path fill="url(#O-overlay-2)" d="M358.68,186.38c0-13.26,9-20.34,21.58-20.34s21.58,7.08,21.58,20.34-9,20.35-21.58,20.35S358.68,199.64,358.68,186.38Zm41,0c0-12.81-9-18.6-19.45-18.6s-19.44,5.79-19.44,18.6,9,18.6,19.44,18.6S399.71,199.2,399.71,186.38Z"/>
+    </g>
+    <g id="letter-R">
+      <path fill="url(#R-base)" d="M483,206.05l-2.36-8c-1.68-5.56-5.51-8.65-10.39-9.5a21,21,0,0,0-3.55-.22H454.52v17.7h-2V166.71h18.65c6.75,0,12.87,2.53,12.87,10.57,0,5.11-3.31,9.83-10.06,10.68,5.57,1.85,7.82,6.68,8.83,10l2.41,8Zm-12.47-19.39c8.43,0,11.35-4.77,11.35-9.38,0-4.05-2.31-8.83-10.62-8.83H454.52v18.21Z"/>
+      <path fill="url(#R-overlay-1)" d="M483,206.05l-2.36-8c-1.68-5.56-5.51-8.65-10.39-9.5a21,21,0,0,0-3.55-.22H454.52v17.7h-2V166.71h18.65c6.75,0,12.87,2.53,12.87,10.57,0,5.11-3.31,9.83-10.06,10.68,5.57,1.85,7.82,6.68,8.83,10l2.41,8Zm-12.47-19.39c8.43,0,11.35-4.77,11.35-9.38,0-4.05-2.31-8.83-10.62-8.83H454.52v18.21Z"/>
+      <path fill="url(#R-overlay-2)" d="M483,206.05l-2.36-8c-1.68-5.56-5.51-8.65-10.39-9.5a21,21,0,0,0-3.55-.22H454.52v17.7h-2V166.71h18.65c6.75,0,12.87,2.53,12.87,10.57,0,5.11-3.31,9.83-10.06,10.68,5.57,1.85,7.82,6.68,8.83,10l2.41,8Zm-12.47-19.39c8.43,0,11.35-4.77,11.35-9.38,0-4.05-2.31-8.83-10.62-8.83H454.52v18.21Z"/>
+    </g>
+    <g id="letter-K">
+      <path fill="url(#K-base)" d="M565.19,206.05l-13.88-24.39-14.44,14.89v9.5h-2V166.71h2v27.2l26.58-27.2h2.7l-13.27,13.66,14.73,25.68Z"/>
+      <path fill="url(#K-overlay-1)" d="M565.19,206.05l-13.88-24.39-14.44,14.89v9.5h-2V166.71h2v27.2l26.58-27.2h2.7l-13.27,13.66,14.73,25.68Z"/>
+      <path fill="url(#K-overlay-2)" d="M565.19,206.05l-13.88-24.39-14.44,14.89v9.5h-2V166.71h2v27.2l26.58-27.2h2.7l-13.27,13.66,14.73,25.68Z"/>
+    </g>
+  </g>
+</svg>
