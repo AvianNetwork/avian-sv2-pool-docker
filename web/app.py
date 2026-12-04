@@ -61,9 +61,9 @@ POOL_URL = os.environ.get("POOL_URL", "").strip()
 POOL_LOCATION = os.environ.get("POOL_LOCATION", "")
 MINER_DOWNLOAD_URL = os.environ.get("MINER_DOWNLOAD_URL", "")
 OPERATOR_NOTE = os.environ.get("OPERATOR_NOTE", "")
-# Replaces the "without your own full node" sentence where the pool runs on the
-# miner's own node, as in the Umbrel app. Plain text.
-NODE_NOTE = os.environ.get("NODE_NOTE", "").strip()
+# A pool on its miners' own node, as in the Umbrel app: the page drops the case for a
+# solo pool and the wording meant for strangers' deployments
+HOME_POOL = os.environ.get("HOME_POOL", "").strip() == "1"
 POOL_TIMEOUT = float(os.environ.get("POOL_TIMEOUT", "5"))
 
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -1220,11 +1220,6 @@ def footer_links():
 
 FOOTER_HTML = footer_links()
 OPERATOR_NOTE_HTML = operator_note(OPERATOR_NOTE)
-ABOUT_NODE_HTML = (html.escape(NODE_NOTE) if NODE_NOTE else
-                   "Mine on %s without running and maintaining your own full "
-                   "node. The pool obtains mining work from its Avian node and "
-                   "forwards blocks found by connected miners."
-                   % BRAND["CHAIN_PHRASE"])
 
 # The Settings section, only where a deployment turns it on (see settings.py).
 # settings.js fills the form in and saves it; nothing here holds a value.
@@ -1355,7 +1350,7 @@ __ICONS__
         <a href="#panel-activity"><span>03</span> Miners</a>
         <a href="#panel-blocks"><span>04</span> Blocks</a>
         <a href="#connect"><span>05</span> Connect</a>
-        <a href="#about"><span>06</span> About this pool</a>__SETTINGS_NAV__
+        <a href="#about"><span>06</span> __ABOUT_NAV__</a>__SETTINGS_NAV__
     </nav>
     <div class="dashboard">
   <div class="intro">
@@ -1424,9 +1419,19 @@ __ICONS__
     </section>
 
     <section id="about">
+__ABOUT__
+  <p class="note">Updated every 5 seconds.__READ_ONLY__</p>
+    </section>
+__SETTINGS_SECTION__
+"""
+
+# The about section for a public deployment: why a solo pool, and its limits
+ABOUT_PUBLIC = """\
   <div class="section-heading"><h2>Why mine through a solo pool?</h2></div>
   <div class="about-pool">
-    <p>__ABOUT_NODE__</p>
+    <p>Mine on __CHAIN_PHRASE__ without running and maintaining your
+       own full node. The pool obtains mining work from its Avian node and
+       forwards blocks found by connected miners.</p>
     <p>When your miner finds a block that becomes part of the chain, its
        coinbase pays your configured __ADDRESS_WORD__ directly. There is no
        pool balance or shared payout to wait for. Solo mining does not share
@@ -1469,10 +1474,31 @@ __ICONS__
         node holds off the main chain, meaning one that lost its race, and
         error <code>-5</code> is a hash the node is not holding, which is a
         block that never reached it or one it refused.</li>
-  </ul>
-  <p class="note">Updated every 5 seconds.__READ_ONLY__</p>
-    </section>
-__SETTINGS_SECTION__
+  </ul>"""
+
+# The same section where the pool runs on the miner's own node (HOME_POOL), as in the
+# Umbrel app: no case for a solo pool to make, and only what its owner would notice
+ABOUT_HOME = """\
+  <div class="section-heading"><h2>Good to know</h2></div>
+  <ul class="limits note">
+    <li><b>Blocks pay the miner directly.</b> A block your miner finds pays the
+        __ADDRESS_WORD__ it connects with straight from the coinbase, less any fee
+        set in Settings. It can be spent after 100 confirmations.</li>
+    <li><b>Share difficulty is set when a miner connects.</b> It comes from the
+        hash rate the miner declares, aiming at the shares per minute in Settings,
+        and does not change while the miner stays connected. Reconnecting the
+        miner sets it again.</li>
+    <li><b>Counters restart with the pool.</b> Restarting the app, or saving
+        Settings, puts the pool's miners and counters back to zero. The charts
+        and the blocks list are kept.</li>
+    <li><b>The miners table shows an average since connect.</b> The hashrate
+        chart measures each interval on its own, so the two differ while a
+        miner's speed is changing.</li>
+    <li><b>Blocks are found by this pool's coinbase tag.</b> The list searches
+        the chain for it. Blocks already listed stay listed after the tag changes.</li>
+  </ul>"""
+
+PAGE_FOOTER = """
 
   <footer>
         <div class="footer-about">
@@ -1493,9 +1519,7 @@ __SETTINGS_SECTION__
          Network is the project, the community and the development around
          it, which is the only one of the two that could run or endorse
          anything. -->
-    <p>An unofficial solo pool on __CHAIN_PHRASE__. __FOOTER_COINS__ The
-       Avian Network does not run or endorse this pool, and linking its
-       Discord and site is not a claim otherwise.</p>__OPERATOR_NOTE__
+    <p>__FOOTER_ABOUT__</p>__OPERATOR_NOTE__
         </div>
         <div class="footer-resources">
             <h2>Resources</h2>
@@ -1512,6 +1536,13 @@ __SETTINGS_SECTION__
 </body>
 </html>
 """
+PAGE += PAGE_FOOTER
+
+FOOTER_ABOUT = (
+    "A solo pool running on your own Avian Core node. __FOOTER_COINS__" if HOME_POOL else
+    "An unofficial solo pool on __CHAIN_PHRASE__. __FOOTER_COINS__ The Avian Network "
+    "does not run or endorse this pool, and linking its Discord and site is not a "
+    "claim otherwise.")
 
 
 # The placeholders that do not vary per request, filled in once here
@@ -1524,7 +1555,9 @@ PAGE = (PAGE.replace("__CSS_URL__", CSS_URL)
             .replace("__THEME_URL__", THEME_URL)
             .replace("__ICONS__", ICON_SPRITE)
             .replace("__OPERATOR_NOTE__", OPERATOR_NOTE_HTML)
-            .replace("__ABOUT_NODE__", ABOUT_NODE_HTML)
+            .replace("__ABOUT__", ABOUT_HOME if HOME_POOL else ABOUT_PUBLIC)
+            .replace("__ABOUT_NAV__", "Good to know" if HOME_POOL else "About this pool")
+            .replace("__FOOTER_ABOUT__", FOOTER_ABOUT)
             .replace("__READ_ONLY__", "" if pool_settings.enabled()
                      else " This page is read-only.")
             .replace("__SETTINGS_NAV__", SETTINGS_NAV)

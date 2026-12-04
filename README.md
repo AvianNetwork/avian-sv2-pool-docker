@@ -60,7 +60,7 @@ docker build -f resolver/Dockerfile -t avian-sv2-pool-resolver .
 docker build -f web/Dockerfile -t avian-sv2-pool-web .
 ```
 
-The web page reads its settings from the environment; see the top of `web/app.py` and `web/history.py`. `NETWORK=mainnet` gives the mainnet identity (anything else is a test chain), `MINING_HINT` and `MINING_HINT_X16RT` are the connect commands, with `HOST`, `ADDRESS` and `POOL` as placeholders, and `NODE_NOTE` replaces the sentence about not needing your own node, for a pool that runs on the miner's own node.
+The web page reads its settings from the environment; see the top of `web/app.py` and `web/history.py`. `NETWORK=mainnet` gives the mainnet identity (anything else is a test chain), `MINING_HINT` and `MINING_HINT_X16RT` are the connect commands, with `HOST`, `ADDRESS` and `POOL` as placeholders, and `HOME_POOL=1` words the page for a pool on its miners' own node: no case for a solo pool, a short "Good to know" list in place of the deployment's limits, and a footer without the wording meant for strangers' deployments.
 
 `pool/Dockerfile` takes `AVIAN_SV2_REF` and `AVIAN_REF` build arguments, the avian-sv2 and Avian Core commits it builds from.
 
