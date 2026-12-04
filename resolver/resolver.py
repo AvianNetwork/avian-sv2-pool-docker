@@ -267,12 +267,33 @@ def rpc(method, params):
         try:
             answer = json.loads(exc.read(1024 * 1024))
         except (ValueError, OSError):
+            # No JSON: the node refused the request itself, as a wrong password (401)
+            # or an address it does not allow (403) does
+            rpc_problem("HTTP %d from %s%s" % (
+                exc.code, RPC_URL,
+                ", so the RPC user or password is wrong" if exc.code == 401 else ""))
             return None, None
-    except (urllib.error.URLError, socket.timeout, OSError, ValueError):
+    except (urllib.error.URLError, socket.timeout, OSError, ValueError) as exc:
+        rpc_problem("%s: %s" % (RPC_URL, getattr(exc, "reason", exc)))
         return None, None
     if not isinstance(answer, dict):
         return None, None
+    rpc_problem(None)
     return answer.get("result"), answer.get("error")
+
+
+_RPC_PROBLEM = [None]
+
+
+def rpc_problem(problem):
+    """Says when RPC starts failing, how, and when it works again. Once each."""
+    if problem == _RPC_PROBLEM[0]:
+        return
+    if problem:
+        print("resolver: RPC failed: %s" % problem, flush=True)
+    elif _RPC_PROBLEM[0]:
+        print("resolver: RPC is answering again", flush=True)
+    _RPC_PROBLEM[0] = problem
 
 
 def fetch_pool():
