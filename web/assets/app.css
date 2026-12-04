@@ -600,6 +600,11 @@
   .dashboard section { scroll-margin-top: 1.5rem; }
   .intro { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 2rem;
            padding: 3rem 0; align-items: end; }
+  /* 4:1 trims the empty top and bottom; the artwork stays whole down to 3:1 on phones. */
+  .pool-banner { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1;
+                 object-fit: cover; margin-top: 1.5rem; border-radius: var(--radius); }
+  .pool-banner + .intro { padding-top: 2rem; }
+  @media (max-width: 40rem) { .pool-banner { aspect-ratio: 3 / 1; } }
   .intro h1 { font-size: 34px; }
   .intro .sub { max-width: 70ch; font-size: .94rem; }
   .connect-link { display: inline-flex; align-items: center; gap: 1.1rem; margin-top: 1.4rem;

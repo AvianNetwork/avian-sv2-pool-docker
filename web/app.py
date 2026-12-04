@@ -165,6 +165,8 @@ ASSET_FILES = {
     "/assets/settings.js": ("settings.js", "text/javascript; charset=utf-8"),
     # The Umbrel app's icon, the tab icon under HOME_POOL. Not an Avian brand file.
     "/assets/pool-icon.png": ("pool-icon.png", "image/png"),
+    # The app's banner, above the intro under HOME_POOL. Same source as the icon.
+    "/assets/pool-banner.jpg": ("pool-banner.jpg", "image/jpeg"),
 }
 
 
@@ -1357,7 +1359,7 @@ __ICONS__
         <a href="#connect"><span>05</span> Connect</a>
         <a href="#about"><span>06</span> __ABOUT_NAV__</a>__SETTINGS_NAV__
     </nav>
-    <div class="dashboard">
+    <div class="dashboard">__BANNER__
   <div class="intro">
         <div class="intro-copy">
     <p class="eyebrow">__EYEBROW__</p>
@@ -1549,6 +1551,10 @@ FOOTER_ABOUT = (
     "does not run or endorse this pool, and linking its Discord and site is not a "
     "claim otherwise.")
 
+# Decorative, so an empty alt.
+BANNER_HTML = ('\n  <img class="pool-banner" src="assets/pool-banner.jpg" alt=""'
+               ' width="1600" height="533">' if HOME_POOL else "")
+
 
 # The placeholders that do not vary per request, filled in once here
 # rather than on every response. PAGE is some twenty kilobytes and none of
@@ -1563,6 +1569,7 @@ PAGE = (PAGE.replace("__CSS_URL__", CSS_URL)
             .replace("__ABOUT__", ABOUT_HOME if HOME_POOL else ABOUT_PUBLIC)
             .replace("__ABOUT_NAV__", "Good to know" if HOME_POOL else "About this pool")
             .replace("__FOOTER_ABOUT__", FOOTER_ABOUT)
+            .replace("__BANNER__", BANNER_HTML)
             .replace("__READ_ONLY__", "" if pool_settings.enabled()
                      else " This page is read-only.")
             .replace("__SETTINGS_NAV__", SETTINGS_NAV)

@@ -1,3 +1,5 @@
+![Avian Solo Pool](web/assets/pool-banner.jpg)
+
 # Avian Stratum v2 solo pool images
 
 Container images for a Stratum v2 solo pool on the Avian Network, as run by the **Avian Solo Pool** app in the [Avian umbrelOS app store](https://github.com/AvianNetwork/umbrel-app-store). They work anywhere Docker does, next to an Avian Core node with its Stratum v2 Template Provider turned on.
