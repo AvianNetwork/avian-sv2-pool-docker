@@ -1238,7 +1238,7 @@ SETTINGS_SECTION = """
   <form id="settings-form" class="settings-form" novalidate hidden>
     <div class="card setting">
       <label for="set-tag"><b>Coinbase tag</b></label>
-      <div class="setting-unit"><code>/avian-sv2/</code><input id="set-tag" name="coinbase_tag_name" type="text" maxlength="75" autocomplete="off" spellcheck="false"><code>/</code></div>
+      <div class="setting-unit"><code>/avian-sv2/</code><input id="set-tag" name="coinbase_tag_name" type="text" maxlength="__TAG_NAME_MAX__" autocomplete="off" spellcheck="false"><code>/</code></div>
       <span class="note">Written into the coinbase of every block this pool
         finds, where anyone reading the chain can see it. Leave the name empty
         for this install's own. Keep it unique: the Blocks list finds this pool's
@@ -1567,6 +1567,7 @@ PAGE = (PAGE.replace("__CSS_URL__", CSS_URL)
                      else " This page is read-only.")
             .replace("__SETTINGS_NAV__", SETTINGS_NAV)
             .replace("__SETTINGS_SECTION__", SETTINGS_SECTION)
+            .replace("__TAG_NAME_MAX__", str(pool_settings.MAX_TAG_NAME))
             .replace("__SETTINGS_SCRIPT__", SETTINGS_SCRIPT)
             .replace("__LOCATION_SPEC__", LOCATION_SPEC_HTML)
             .replace("__FOOTER_LINKS__", FOOTER_HTML)

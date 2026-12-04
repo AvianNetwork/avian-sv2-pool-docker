@@ -22,9 +22,11 @@ TRUSTED_PROXY = [s.strip() for s in os.environ.get("TRUSTED_PROXY", "").split(",
 NETWORK = os.environ.get("NETWORK", "").strip().lower()
 
 # The coinbase tag is always /avian-sv2/<name>/, and only the name is a setting.
-# The pool's limit is 87 bytes, which leaves 75 for the name.
+# The pool's limit is 83 bytes (avian-tdp MAX_COINBASE_TAG: a 100-byte scriptSig less
+# the height push and an extended channel's 12-byte extranonce), which leaves 71.
+MAX_TAG = 83
 TAG_PREFIX = "/avian-sv2/"
-MAX_TAG_NAME = 87 - len(TAG_PREFIX) - 1
+MAX_TAG_NAME = MAX_TAG - len(TAG_PREFIX) - 1
 MAX_FEE_BP = 1000     # 10%; the pool allows the whole coinbase, this page does not
 SPM_MIN, SPM_MAX, SPM_DEFAULT = 0.5, 60.0, 4.5
 MAX_BODY = 4096

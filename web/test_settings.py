@@ -79,8 +79,10 @@ def refused(change):
 
 says("slash in tag name", refused({"coinbase_tag_name": "a/b"}), True)
 says("non-ASCII tag name", refused({"coinbase_tag_name": "café"}), True)
-says("tag name at the limit", refused({"coinbase_tag_name": "x" * 75}), False)
-says("tag name over the limit", refused({"coinbase_tag_name": "x" * 76}), True)
+says("tag name at the limit", refused({"coinbase_tag_name": "x" * 71}), False)
+says("tag name over the limit", refused({"coinbase_tag_name": "x" * 72}), True)
+says("the longest full tag fits the pool's 83 bytes",
+     len(settings.TAG_PREFIX + "x" * settings.MAX_TAG_NAME + "/"), 83)
 says("spm too low", refused({"shares_per_minute": 0.1}), True)
 says("spm as text", refused({"shares_per_minute": "6"}), True)
 says("spm as bool", refused({"shares_per_minute": True}), True)

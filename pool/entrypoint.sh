@@ -49,9 +49,9 @@ fingerprint() {
 configure() {
   TAG="$BASE_TAG"; SPM="$BASE_SPM"; ADDRESS="$BASE_ADDRESS"; BP="$BASE_BP"
   if [ "$1" = 1 ] && [ -n "$SETTINGS_FILE" ] && [ -f "$SETTINGS_FILE" ]; then
-    # The name goes between /avian-sv2/ and a closing slash: at most 75 printable
-    # characters, no slash, so the tag stays within the pool's 87 bytes
-    name=$(setting coinbase_tag_name '[ -.0-~]{1,75}')
+    # The name goes between /avian-sv2/ and a closing slash: at most 71 printable
+    # characters, no slash, so the tag stays within the pool's 83 bytes
+    name=$(setting coinbase_tag_name '[ -.0-~]{1,71}')
     if [ -n "$name" ]; then TAG="/avian-sv2/$name/"; fi
     v=$(setting shares_per_minute '[0-9]{1,2}(\.[0-9]{1,2})?')
     if [ -n "$v" ]; then SPM="$v"; fi
