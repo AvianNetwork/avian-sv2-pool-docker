@@ -10,6 +10,8 @@ edited and the other must not be.
 | `app.css` | the page's styling |
 | `app.js` | the page's behaviour |
 | `theme.js` | applies a stored light/dark choice, before the page paints |
+| `settings.js` | the Settings section, where `SETTINGS_FILE` turns it on |
+| `pool-icon.png` | the Avian Solo Pool Umbrel app's icon, the tab icon under `HOME_POOL=1`; not an Avian brand file |
 
 Edit these freely; they are this repository's code. They sit here rather than
 inside `web/app.py` so the page's Content-Security-Policy can be

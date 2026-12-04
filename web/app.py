@@ -163,6 +163,8 @@ ASSET_FILES = {
     "/assets/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
     "/assets/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/assets/settings.js": ("settings.js", "text/javascript; charset=utf-8"),
+    # The Umbrel app's icon, the tab icon under HOME_POOL. Not an Avian brand file.
+    "/assets/pool-icon.png": ("pool-icon.png", "image/png"),
 }
 
 
@@ -1143,8 +1145,11 @@ def head_marks():
     everywhere.
     """
     base = safe_url(POOL_URL).rstrip("/")
-    marks = ['<link rel="icon" href="assets/%s" type="image/svg+xml">'
-             % BRAND["LOGOMARK"]]
+    # A pool on its owner's node wears its app's icon, to tell the tab from the node's
+    marks = (['<link rel="icon" href="assets/pool-icon.png" type="image/png">']
+             if HOME_POOL else
+             ['<link rel="icon" href="assets/%s" type="image/svg+xml">'
+              % BRAND["LOGOMARK"]])
     # The card is mainnet only, for the reason given in ASSET_FILES: the
     # banner is mainnet's colours, and a testnet page must not wear them.
     own_card = NETWORK == "mainnet"
@@ -1358,7 +1363,7 @@ __ICONS__
     <p class="eyebrow">__EYEBROW__</p>
     <h1>Stratum v2 solo pool</h1>
     <p class="sub">
-    Mine AVN directly to your own wallet with no pool fee. The coinbase transaction pays your mining reward to the 
+    Mine AVN directly to your own wallet. The coinbase transaction pays your mining reward to the 
     address supplied in <code>user_identity</code> through <code>--sv2-user</code>. The pool never holds your coins.
     __COIN_NOTE__ __FEE_NOTE__
     </p>
