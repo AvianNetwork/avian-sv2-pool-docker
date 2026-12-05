@@ -14,7 +14,7 @@ ARG RUST_VERSION=1.90-bookworm
 FROM rust:${RUST_VERSION} AS build
 
 ARG AVIAN_SV2_REPO=https://github.com/cdonnachie/avian-sv2.git
-ARG AVIAN_SV2_REF=171d41ce0ff24a5d5f6b94dea425ad5d8210e7df
+ARG AVIAN_SV2_REF=9ea14d5ffebff69739a9a742d428526120d9da84
 # v5.0.6
 ARG AVIAN_REPO=https://github.com/AvianNetwork/Avian.git
 ARG AVIAN_REF=e9d52a981afa7b91e48cbea1059bf5f068121063
