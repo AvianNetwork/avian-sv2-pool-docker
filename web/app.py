@@ -163,6 +163,8 @@ ASSET_FILES = {
     "/assets/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
     "/assets/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/assets/settings.js": ("settings.js", "text/javascript; charset=utf-8"),
+    # Confetti and a banner when a block this browser has not seen is found
+    "/assets/celebrate.js": ("celebrate.js", "text/javascript; charset=utf-8"),
     # The Umbrel app's icon, the tab icon under HOME_POOL. Not an Avian brand file.
     "/assets/pool-icon.png": ("pool-icon.png", "image/png"),
     # The app's banner, above the intro under HOME_POOL. Same source as the icon.
@@ -212,6 +214,7 @@ CSS_URL = asset_url("/assets/app.css")
 JS_URL = asset_url("/assets/app.js")
 THEME_URL = asset_url("/assets/theme.js")
 SETTINGS_JS_URL = asset_url("/assets/settings.js")
+CELEBRATE_URL = asset_url("/assets/celebrate.js")
 
 # Base58, which is what the pool emits. Checked before the key goes anywhere
 # near a command someone will paste into a shell: the pool is ours and this is
@@ -1539,6 +1542,7 @@ PAGE_FOOTER = """
 <!-- Not deferred and before app.js, which calls it at the first paint of
      the charts rather than on an event. -->
 <script src="__UPLOT_JS_URL__"></script>
+<script src="__CELEBRATE_URL__"></script>
 <script src="__JS_URL__"></script>__SETTINGS_SCRIPT__
 </body>
 </html>
@@ -1561,6 +1565,7 @@ BANNER_HTML = ('\n    <img class="pool-banner" src="assets/pool-banner.jpg" alt=
 # this differs between the first visitor and the last.
 PAGE = (PAGE.replace("__CSS_URL__", CSS_URL)
             .replace("__JS_URL__", JS_URL)
+            .replace("__CELEBRATE_URL__", CELEBRATE_URL)
             .replace("__UPLOT_CSS_URL__", UPLOT_CSS_URL)
             .replace("__UPLOT_JS_URL__", UPLOT_JS_URL)
             .replace("__THEME_URL__", THEME_URL)

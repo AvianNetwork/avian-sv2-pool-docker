@@ -571,6 +571,22 @@ const VERDICT = {
  */
 let blocksView = null;
 
+/* Confetti and a banner for a block this browser has not seen yet, from
+ * celebrate.js. Only a block in the chain is news: one that lost its race or
+ * never reached the node is not worth a party. The colours are the page's own
+ * network's, as the brand rules ask. */
+const party = window.blockParty && window.blockParty({
+  key: "avian-sv2-pool-seen-block",
+  colors: document.documentElement.dataset.network === "mainnet"
+    ? ["#34f5c6", "#34e2d5", "#17a7b6", "#19827a", "#e8b339"]
+    : ["#4449cd", "#3a33bd", "#9887ef", "#3c2c88", "#e8b339"],
+  describe: (found) => found.length === 1
+    ? `Block ${Number(found[0].height).toLocaleString("en-US")} found`
+      + (found[0].worker ? ` by ${found[0].worker}` : "")
+      + (found[0].algorithm ? ` with ${found[0].algorithm}` : "")
+    : `${found.length} new blocks found, the latest at height ${Number(found[0].height).toLocaleString("en-US")}`,
+});
+
 function createBlocksView(container) {
   container.innerHTML = `
     <div class="table-controls">
@@ -672,8 +688,9 @@ function drawBlocks(view) {
     // every cache before it was written down, has no answer rather than an
     // empty one, and a blank cell would read as the second.
     const nobody = '<span class="note">unknown</span>';
+    const fresh = party && party.isNew(b.hash) ? ' <span class="new-badge">new</span>' : "";
     return `<tr>
-      <td>${dur(Math.max(0, Math.round(now - b.first_seen)))} ago</td>
+      <td>${dur(Math.max(0, Math.round(now - b.first_seen)))} ago${fresh}</td>
       <td>${b.worker ? esc(b.worker) : nobody}</td>
       <td class="hide-narrow">${b.payout
         ? `<code>${esc(b.payout)}&hellip;</code>` : nobody}</td>
@@ -703,6 +720,7 @@ function renderBlocks(rows, maturity, tipHeight, maxRows, retentionDays) {
       seconds of being found.</p>`;
     return;
   }
+  if (party) party.check(rows.filter((b) => b.verdict === "onchain" && b.hash));
   if (!blocksView) blocksView = createBlocksView(container);
   blocksView.rows = rows;
   blocksView.maturity = maturity;
