@@ -36,6 +36,15 @@ if [ -z "$BASE_TAG" ] && [ -n "${COINBASE_TAG_FILE:-}" ]; then
   BASE_TAG="$(head -n1 "$COINBASE_TAG_FILE")"
 fi
 
+# The install's id, the hex of that tag. A name set on the page goes before it rather than
+# replacing it, so two installs that pick the same name still stamp different tags.
+INSTALL_ID=""
+case "$BASE_TAG" in
+  /avian-sv2/????????/)
+    INSTALL_ID="${BASE_TAG#/avian-sv2/}"; INSTALL_ID="${INSTALL_ID%/}"
+    case "$INSTALL_ID" in *[!0-9a-f]*) INSTALL_ID="" ;; esac ;;
+esac
+
 # One setting's value, if its line matches the pattern exactly
 setting() {
   LC_ALL=C grep -E "^$1=$2\$" "$SETTINGS_FILE" 2>/dev/null | head -n1 | cut -d= -f2-
@@ -49,10 +58,15 @@ fingerprint() {
 configure() {
   TAG="$BASE_TAG"; SPM="$BASE_SPM"; ADDRESS="$BASE_ADDRESS"; BP="$BASE_BP"
   if [ "$1" = 1 ] && [ -n "$SETTINGS_FILE" ] && [ -f "$SETTINGS_FILE" ]; then
-    # The name goes between /avian-sv2/ and a closing slash: at most 71 printable
-    # characters, no slash, so the tag stays within the pool's 83 bytes
-    name=$(setting coinbase_tag_name '[ -.0-~]{1,71}')
-    if [ -n "$name" ]; then TAG="/avian-sv2/$name/"; fi
+    # The name goes between /avian-sv2/ and the install id: at most 62 printable
+    # characters, no slash, so the tag stays within the pool's 83 bytes (71 without an id)
+    if [ -n "$INSTALL_ID" ]; then
+      name=$(setting coinbase_tag_name '[ -.0-~]{1,62}')
+      if [ -n "$name" ]; then TAG="/avian-sv2/$name/$INSTALL_ID/"; fi
+    else
+      name=$(setting coinbase_tag_name '[ -.0-~]{1,71}')
+      if [ -n "$name" ]; then TAG="/avian-sv2/$name/"; fi
+    fi
     v=$(setting shares_per_minute '[0-9]{1,2}(\.[0-9]{1,2})?')
     if [ -n "$v" ]; then SPM="$v"; fi
     v=$(setting operator_fee_bp '[0-9]{1,4}')

@@ -8,10 +8,21 @@
   const tag = $('set-tag'), spm = $('set-spm'), address = $('set-address'), fee = $('set-fee');
   const save = $('settings-save'), msg = $('settings-msg');
   let loaded = null, limits = null, prefix = '/avian-sv2/', busy = false;
-  const fullTag = (name) => prefix + name + '/';
-  // The name part of a live tag, for the placeholder
-  const nameOf = (live) => (live && live.startsWith(prefix) && live.endsWith('/'))
-    ? live.slice(prefix.length, -1) : '';
+  // The install id, the last part of a live tag when it is 8 hex digits
+  const idOf = (live) => {
+    if (!live || !live.startsWith(prefix) || !live.endsWith('/')) return '';
+    const last = live.slice(prefix.length, -1).split('/').pop();
+    return /^[0-9a-f]{8}$/.test(last) ? last : '';
+  };
+  let installId = '';
+  const fullTag = (name) => prefix + name + '/' + (installId ? installId + '/' : '');
+  const showId = (live) => {
+    const id = idOf(live);
+    if (!id) return;
+    installId = id;
+    $('set-tag-id').textContent = '/' + id + '/';
+    tag.placeholder = 'optional name';
+  };
 
   const say = (text, kind) => { msg.textContent = text; msg.className = 'note' + (kind ? ' ' + kind : ''); };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,7 +72,7 @@
   async function liveTag() {
     try {
       const stats = await getJson('api/stats');
-      if (!loaded.coinbase_tag_name && nameOf(stats.coinbase_tag)) tag.placeholder = nameOf(stats.coinbase_tag);
+      showId(stats.coinbase_tag);
       return stats;
     } catch (e) {
       return null;
@@ -82,7 +93,7 @@
       } else {
         say('The pool is running, but not with the saved settings. Its log in the Umbrel app says why.', 'bad');
       }
-      if (!wanted.coinbase_tag_name && nameOf(stats.coinbase_tag)) tag.placeholder = nameOf(stats.coinbase_tag);
+      showId(stats.coinbase_tag);
       return;
     }
     say('The pool has not come back yet. Check the app\'s log if this lasts.', 'bad');

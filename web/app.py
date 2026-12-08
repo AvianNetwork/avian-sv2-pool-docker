@@ -1243,11 +1243,12 @@ SETTINGS_SECTION = """
   <form id="settings-form" class="settings-form" novalidate hidden>
     <div class="card setting">
       <label for="set-tag"><b>Coinbase tag</b></label>
-      <div class="setting-unit"><code>/avian-sv2/</code><input id="set-tag" name="coinbase_tag_name" type="text" maxlength="__TAG_NAME_MAX__" autocomplete="off" spellcheck="false"><code>/</code></div>
+      <div class="setting-unit"><code>/avian-sv2/</code><input id="set-tag" name="coinbase_tag_name" type="text" maxlength="__TAG_NAME_MAX__" autocomplete="off" spellcheck="false"><code id="set-tag-id">/</code></div>
       <span class="note">Written into the coinbase of every block this pool
-        finds, where anyone reading the chain can see it. Leave the name empty
-        for this install's own. Keep it unique: the Blocks list finds this pool's
-        blocks by their tag, so a tag other pools also use lists their blocks too.</span>
+        finds, where anyone reading the chain can see it. The name is optional.
+        The code after it is this install's own and always stays, so that the
+        Blocks list, which finds this pool's blocks by their tag, does not list
+        those of another pool that picked the same name.</span>
     </div>
     <div class="card setting">
       <label for="set-spm"><b>Shares per minute</b></label>
