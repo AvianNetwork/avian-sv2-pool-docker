@@ -231,6 +231,10 @@ UNRESOLVED = ("pending", "unknown")
 # queries below ask for it by name and the resolver owns the word.
 ONCHAIN = "onchain"
 
+# Verdicts the Blocks found filter calls off the chain. A block still waiting
+# for a verdict counts as on it, so one found a moment ago is not hidden.
+OFF_CHAIN = ("lost", "unseen")
+
 
 def _migrate(connection):
     """Adds what an older database is missing. Cheap, and runs every open.
@@ -869,8 +873,8 @@ def _series(cursor, sql, params, bucket, extras=()):
     return series
 
 
-def _blocks(cursor):
-    """Every block the resolver has had a verdict on, newest sighting first."""
+def _blocks(cursor, where="", params=(), limit=None, offset=0):
+    """Blocks the resolver has had a verdict on, newest sighting first."""
     return [
         {"hash": block_hash, "algorithm": algorithm,
          "first_seen": int(first_seen), "updated": int(updated),
@@ -883,12 +887,13 @@ def _blocks(cursor):
         for (block_hash, algorithm, first_seen, updated, verdict, height,
              confirmations, worker, payout) in cursor.execute(
             "SELECT hash, algorithm, first_seen, updated, verdict,"
-            " height, confirmations, worker, payout FROM blocks"
+            " height, confirmations, worker, payout FROM blocks" + where +
             # Height breaks the tie, because a block's timestamp is set by
             # whoever found it and two in the same second are ordered by the
             # chain and not by a hash.
-            " ORDER BY first_seen DESC, height DESC, hash LIMIT ?",
-            (BLOCK_MAX_ROWS,))
+            " ORDER BY first_seen DESC, height DESC, hash LIMIT ? OFFSET ?",
+            tuple(params) + (BLOCK_MAX_ROWS if limit is None else limit,
+                             offset))
     ]
 
 
@@ -897,19 +902,21 @@ def node():
     return _NODE
 
 
-def blocks(path=None):
-    """The stored verdicts on their own, without the chart queries.
+def blocks(path=None, page=1, size=50, show="all"):
+    """One page of the stored verdicts, newest first; page 1 is the newest.
 
-    The page asks for these far more often than it asks for a week of
-    samples, and they are a different shape of question: not what the rate was
-    between two moments, but what became of a specific block.
+    show is "chain" (in the chain or still waiting), "off" (lost its race or
+    never reached the node) or "all". counts has all three, for the filter's
+    labels. newest is the latest blocks in the chain whatever the page, so the
+    page can celebrate a new one while it shows an older page.
     """
     path = HISTORY_DB if path is None else path
-    # max_rows and retention_days are two different limits and the page
-    # has to tell them apart, because a reader who takes the first for the
-    # second concludes the record itself stops at fifty.
-    answer = {"blocks": [], "max_rows": BLOCK_MAX_ROWS,
-              "retention_days": BLOCK_RETENTION_DAYS,
+    if show not in ("chain", "off", "all"):
+        show = "all"
+    size = max(1, int(size))
+    answer = {"blocks": [], "page": 1, "pages": 1, "size": size, "total": 0,
+              "show": show, "counts": {"all": 0, "chain": 0, "off": 0},
+              "newest": [], "retention_days": BLOCK_RETENTION_DAYS,
               "maturity": _MATURITY, "tip_height": _TIP_HEIGHT}
     if not path or not os.path.exists(path):
         return answer
@@ -919,7 +926,24 @@ def blocks(path=None):
     except sqlite3.Error:
         return answer
     try:
-        answer["blocks"] = _blocks(connection.cursor())
+        cursor = connection.cursor()
+        marks = ", ".join("?" * len(OFF_CHAIN))
+        every, off = cursor.execute(
+            "SELECT COUNT(*), SUM(CASE WHEN verdict IN (%s) THEN 1 ELSE 0 END)"
+            " FROM blocks" % marks, OFF_CHAIN).fetchone()
+        counts = {"all": every, "off": off or 0, "chain": every - (off or 0)}
+        total = counts[show]
+        pages = max(1, -(-total // size))
+        page = min(max(1, int(page)), pages)
+        where, params = {
+            "all": ("", ()),
+            "chain": (" WHERE verdict NOT IN (%s)" % marks, OFF_CHAIN),
+            "off": (" WHERE verdict IN (%s)" % marks, OFF_CHAIN),
+        }[show]
+        answer.update(
+            blocks=_blocks(cursor, where, params, size, (page - 1) * size),
+            page=page, pages=pages, total=total, counts=counts,
+            newest=_blocks(cursor, " WHERE verdict = ?", (ONCHAIN,), 10))
     except sqlite3.Error as exc:
         print("web: blocks query failed: %s" % exc, flush=True)
     finally:

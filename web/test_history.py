@@ -846,6 +846,45 @@ check("an unattributed row goes to the label's only claimant",
 check("and is dropped where two miners share the label",
       (totals[("cpu", "avn1aaaa")], totals[("cpu", "avn1bbbb")]), (1, 1))
 
+# -- Blocks found, a page at a time -----------------------------------------
+#
+# The page pages through every stored block, not the newest BLOCK_MAX_ROWS.
+
+h16, conn16 = fresh("pages.sqlite3")
+SEQ = ["onchain", "lost", "onchain", "unseen", "pending", "onchain", "lost"]
+h16.record_blocks(conn16, verdicts(*[
+    block(n, SEQ[n % 7], first_seen=1000 + n, height=5000 + n)
+    for n in range(140)]), now=2000)
+p1 = history.blocks(path=h16.path, page=1, size=50)
+check("all of them are paged, past the listing cap",
+      (p1["total"], p1["pages"], len(p1["blocks"])), (140, 3, 50))
+check("newest first", p1["blocks"][0]["height"], 5139)
+p3 = history.blocks(path=h16.path, page=3, size=50)
+check("the last page holds the oldest",
+      [b["height"] for b in p3["blocks"]], list(range(5039, 4999, -1)))
+check("a page past the end is the last",
+      history.blocks(path=h16.path, page=99, size=50)["page"], 3)
+check("and one before the start is the first",
+      history.blocks(path=h16.path, page=0, size=50)["page"], 1)
+chain = history.blocks(path=h16.path, page=1, size=50, show="chain")
+check("the filter's counts, waiting blocks in the chain",
+      chain["counts"], {"all": 140, "chain": 80, "off": 60})
+check("in the chain holds no lost or unseen block",
+      {b["verdict"] for b in chain["blocks"]}, {"onchain", "pending"})
+off = history.blocks(path=h16.path, page=2, size=50, show="off")
+check("off the chain pages on its own count",
+      (off["total"], len(off["blocks"])), (60, 10))
+check("and holds only lost and unseen blocks",
+      {b["verdict"] for b in off["blocks"]}, {"lost", "unseen"})
+check("an unknown filter is all",
+      history.blocks(path=h16.path, show="bogus")["show"], "all")
+check("newest is the latest in the chain whatever the page",
+      [b["height"] for b in p3["newest"]][:3], [5138, 5135, 5133])
+check("and no record is one empty page",
+      {k: history.blocks(path=os.path.join(WORK, "none.sqlite3"))[k]
+       for k in ("blocks", "page", "pages", "total")},
+      {"blocks": [], "page": 1, "pages": 1, "total": 0})
+
 print()
 if FAILED:
     print("%d FAILED" % len(FAILED))

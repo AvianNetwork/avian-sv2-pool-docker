@@ -450,6 +450,15 @@
   .pagination { justify-content: flex-end; margin-top: .75rem; }
   .pagination button { min-width: 2.25rem; cursor: pointer; }
   .pagination button:disabled { opacity: .4; cursor: default; }
+  .block-show { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .block-show button { background: var(--paper-alt); color: var(--ink-soft); border: 0; font: inherit;
+                       font-size: .8rem; padding: .5rem .75rem; min-height: 38px; cursor: pointer; white-space: nowrap; }
+  .block-show button + button { border-left: 1px solid var(--line); }
+  .block-show button[aria-pressed="true"] { color: var(--ink); font-weight: 600;
+                                            background: color-mix(in srgb, var(--accent) 14%, var(--paper-alt)); }
+  .block-show button span { font-weight: 400; color: var(--ink-soft); }
+  .block-show button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  @media (max-width: 40rem) { .block-show button { padding: .5rem .5rem; } }
   .table-controls :focus-visible, .pagination button:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px;
   }

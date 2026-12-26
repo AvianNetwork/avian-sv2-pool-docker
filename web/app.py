@@ -1730,9 +1730,20 @@ class Handler(BaseHTTPRequestHandler):
         live payload beside it would mean keeping a second copy of those rules
         in a second language. The cost is that a verdict can be up to one
         sampling interval old, against a block that took a minute to find.
+
+        A page at a time: ?page=1&size=10&show=chain|off|all.
         """
-        return self._send(200, "application/json",
-                          json.dumps(history.blocks()) + "\n")
+        params = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+
+        def number(name, default):
+            try:
+                return int(params.get(name, [default])[0])
+            except ValueError:
+                return default
+        body = history.blocks(page=number("page", 1),
+                              size=min(max(number("size", 50), 1), 200),
+                              show=params.get("show", ["all"])[0])
+        return self._send(200, "application/json", json.dumps(body) + "\n")
 
     def _pool(self):
         """The listing endpoint, assembled from all three sources.

@@ -587,10 +587,30 @@ const party = window.blockParty && window.blockParty({
     : `${found.length} new blocks found, the latest at height ${Number(found[0].height).toLocaleString("en-US")}`,
 });
 
+/* Paging, the filter and the page size are asked of the service, which pages
+ * through every block it keeps rather than the newest few. The filter starts
+ * on blocks in the chain (or still waiting for a verdict); the choice and the
+ * page size are remembered in this browser. */
+const BLOCK_SIZES = [10, 25, 50];
+const BLOCK_SHOWS = ["chain", "off", "all"];
+const blockState = { page: 1, pages: 1, size: 10, show: "chain" };
+try {
+  blockState.size = Number(localStorage.getItem("avian-sv2-pool-blocks-size")) || 10;
+  blockState.show = localStorage.getItem("avian-sv2-pool-blocks-show") || "chain";
+} catch { /* no storage: the defaults */ }
+if (!BLOCK_SIZES.includes(blockState.size)) blockState.size = 10;
+if (!BLOCK_SHOWS.includes(blockState.show)) blockState.show = "chain";
+
+function remember(key, value) {
+  try { localStorage.setItem(key, String(value)); } catch { /* this visit only */ }
+}
+
 function createBlocksView(container) {
   container.innerHTML = `
     <div class="table-controls">
-      <span class="note blocks-kept"></span>
+      <div class="block-show" role="group" aria-label="Which blocks to show">
+        <button type="button" data-show="chain" title="In the chain, or still waiting for the node's verdict">In the chain<span></span></button><button type="button" data-show="off" title="Lost its race to another block at the same height, or never reached the node">Off the chain<span></span></button><button type="button" data-show="all">All<span></span></button>
+      </div>
       <label>Rows per page <select aria-label="Blocks found rows per page">
         <option value="10">10</option><option value="25">25</option>
         <option value="50">50</option></select></label>
@@ -606,10 +626,13 @@ function createBlocksView(container) {
       </table>
     </div>
     <nav class="pagination" aria-label="Blocks found pages">
-      <span class="page-count"></span><span class="page-label"></span>
-      <button type="button" class="previous" aria-label="Previous page" title="Previous page">&larr;</button>
-      <button type="button" class="next" aria-label="Next page" title="Next page">&rarr;</button>
+      <span class="page-count" aria-live="polite"></span><span class="page-label"></span>
+      <button type="button" class="newest" aria-label="Newest blocks" title="Newest blocks">&laquo;</button>
+      <button type="button" class="previous" aria-label="Newer blocks" title="Newer blocks">&larr;</button>
+      <button type="button" class="next" aria-label="Older blocks" title="Older blocks">&rarr;</button>
+      <button type="button" class="oldest" aria-label="Oldest blocks" title="Oldest blocks">&raquo;</button>
     </nav>
+    <p class="note blocks-kept"></p>
     <p class="note">What the pool found, read back out of the chain: every
       block it makes carries the pool's tag in its coinbase, so this is the
       record and not a sample of it. A block that was submitted and never
@@ -624,49 +647,69 @@ function createBlocksView(container) {
       address is a prefix, which is enough to recognise your own and not
       enough to publish where everyone is paid.</p>`;
   const view = {
-    page: 0, rows: [], maturity: 0, tipHeight: 0, maxRows: 0,
-    retentionDays: 0,
+    shows: container.querySelectorAll('.block-show button'),
     pageSize: container.querySelector('select'),
     kept: container.querySelector('.blocks-kept'),
     body: container.querySelector('tbody'),
     count: container.querySelector('.page-count'),
     pageLabel: container.querySelector('.page-label'),
+    nav: container.querySelector('.pagination'),
+    newest: container.querySelector('.newest'),
     previous: container.querySelector('.previous'),
     next: container.querySelector('.next'),
+    oldest: container.querySelector('.oldest'),
   };
-  view.pageSize.addEventListener('change', () => { view.page = 0; drawBlocks(view); });
-  view.previous.addEventListener('click', () => { view.page--; drawBlocks(view); });
-  view.next.addEventListener('click', () => { view.page++; drawBlocks(view); });
+  view.pageSize.value = String(blockState.size);
+  view.pageSize.addEventListener('change', () => {
+    // Keep the first row shown in view on the new page size
+    const firstRow = (blockState.page - 1) * blockState.size;
+    blockState.size = Number(view.pageSize.value);
+    remember("avian-sv2-pool-blocks-size", blockState.size);
+    blockState.page = Math.floor(firstRow / blockState.size) + 1;
+    blocksTick();
+  });
+  view.shows.forEach((b) => b.addEventListener('click', () => {
+    blockState.show = b.dataset.show;
+    remember("avian-sv2-pool-blocks-show", blockState.show);
+    blockState.page = 1;
+    drawShow(view, null);
+    blocksTick();
+  }));
+  const go = (page) => {
+    blockState.page = Math.max(1, Math.min(page, blockState.pages));
+    blocksTick();
+  };
+  view.newest.addEventListener('click', () => go(1));
+  view.previous.addEventListener('click', () => go(blockState.page - 1));
+  view.next.addEventListener('click', () => go(blockState.page + 1));
+  view.oldest.addEventListener('click', () => go(blockState.pages));
+  drawShow(view, null);
   return view;
 }
 
-function drawBlocks(view) {
-  const { rows, maturity, tipHeight } = view;
-  const pageSize = Number(view.pageSize.value);
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-  // Clamped rather than remembered, because the newest row arriving does
-  // not lengthen the table: the oldest falls off the end of what is listed,
-  // so a page that existed a moment ago can stop existing.
-  view.page = Math.max(0, Math.min(view.page, pages - 1));
-  const start = view.page * pageSize;
-  const visible = rows.slice(start, start + pageSize);
-  const now = Date.now() / 1000;
+function drawShow(view, counts) {
+  view.shows.forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.show === blockState.show));
+    const n = counts ? counts[b.dataset.show] : null;
+    b.querySelector('span').textContent = n == null ? "" : ` ${Number(n).toLocaleString("en-US")}`;
+  });
+}
 
-  // "listed" and not "kept", which is what this said and was wrong in the
-  // one direction that costs a reader something: a cap on rows in one table
-  // read as a cap on the record makes the chart above look like it is
-  // missing its older blocks. The two limits are unrelated. This table is
-  // capped at max_rows and prunes at its own retention, which is off by
-  // default; the chart's marks come from the sample counts, which are a
-  // different store with a different window.
-  const older = view.retentionDays > 0
-    ? `Older ones are kept for ${view.retentionDays} days`
-    : "Older ones are kept";
-  view.kept.textContent = view.maxRows
-    ? `The newest ${view.maxRows} are listed here. ${older}, and the chart`
-      + ` above marks every block in its window whether or not it is listed.`
-    : "";
-  view.body.innerHTML = visible.map((b) => {
+const BLOCKS_EMPTY = {
+  chain: "None of the blocks found is in the chain.",
+  off: "Every block found is in the chain.",
+  all: "",
+};
+
+function drawBlocks(view, body) {
+  const rows = body.blocks || [];
+  const maturity = body.maturity || 0;
+  const tipHeight = body.tip_height || 0;
+  const now = Date.now() / 1000;
+  drawShow(view, body.counts);
+  view.kept.textContent = body.retention_days > 0
+    ? `Blocks are kept for ${body.retention_days} days.` : "";
+  view.body.innerHTML = rows.length ? rows.map((b) => {
     const [state, said] = VERDICT[b.verdict] || VERDICT.unknown;
     // Depth against maturity, not against six: a coinbase cannot be spent
     // until it is 100 deep on Avian, so "6 deep" would be a number borrowed
@@ -701,18 +744,25 @@ function drawBlocks(view) {
       <td><span class="${state}">${said}</span>${deep}</td>
       <td class="hide-narrow"><code title="${esc(b.hash)}">${esc(b.hash.slice(0, 16))}&hellip;</code></td>
     </tr>`;
-  }).join("");
-  view.count.textContent = `${start + 1}-${start + visible.length} of ${rows.length}`;
-  view.pageLabel.textContent = `Page ${view.page + 1} of ${pages}`;
-  view.previous.disabled = view.page === 0;
-  view.next.disabled = view.page >= pages - 1;
+  }).join("") : `<tr><td colspan="7" class="note">${esc(BLOCKS_EMPTY[blockState.show])}</td></tr>`;
+  const { page, pages, total, size } = body;
+  const start = (page - 1) * size;
+  view.nav.hidden = pages <= 1;
+  view.count.textContent = total
+    ? `${(start + 1).toLocaleString("en-US")}-${(start + rows.length).toLocaleString("en-US")} of ${total.toLocaleString("en-US")}`
+    : "";
+  view.pageLabel.textContent = `Page ${page} of ${pages}`;
+  view.newest.disabled = view.previous.disabled = page <= 1;
+  view.oldest.disabled = view.next.disabled = page >= pages;
 }
 
-function renderBlocks(rows, maturity, tipHeight, maxRows, retentionDays) {
+function renderBlocks(body) {
   const container = document.getElementById("blocks");
   if (!container) return;
-  panelFilled("panel-blocks", rows.length > 0);
-  if (!rows.length) {
+  const any = body.counts && body.counts.all > 0;
+  panelFilled("panel-blocks", any);
+  if (party) party.check((body.newest || []).filter((b) => b.hash));
+  if (!any) {
     blocksView = null;
     container.innerHTML = `<p class="note">No block has been found yet, and
       none was submitted and lost. The chain is walked for the pool's own
@@ -720,24 +770,24 @@ function renderBlocks(rows, maturity, tipHeight, maxRows, retentionDays) {
       seconds of being found.</p>`;
     return;
   }
-  if (party) party.check(rows.filter((b) => b.verdict === "onchain" && b.hash));
   if (!blocksView) blocksView = createBlocksView(container);
-  blocksView.rows = rows;
-  blocksView.maturity = maturity;
-  blocksView.tipHeight = tipHeight;
-  blocksView.maxRows = maxRows;
-  blocksView.retentionDays = retentionDays;
-  drawBlocks(blocksView);
+  // The service clamps the page, since a page that existed a moment ago can
+  // stop existing when a filter's count falls
+  blockState.page = body.page;
+  blockState.pages = body.pages;
+  drawBlocks(blocksView, body);
 }
 
 async function blocksTick() {
+  const { page, size, show } = blockState;
   try {
-    const res = await fetch("api/blocks", { cache: "no-store" });
+    const res = await fetch(`api/blocks?page=${page}&size=${size}&show=${show}`,
+                            { cache: "no-store" });
     if (!res.ok) throw new Error("the service returned " + res.status);
     const body = await res.json();
-    renderBlocks(body.blocks || [], body.maturity || 0,
-                 body.tip_height || 0, body.max_rows || 0,
-                 body.retention_days || 0);
+    // Changed while this was loading: the newer request draws instead
+    if (page !== blockState.page || size !== blockState.size || show !== blockState.show) return;
+    renderBlocks(body);
   } catch (e) {
     // The table that is already there is better than an error in its place:
     // these rows change about once a block.
